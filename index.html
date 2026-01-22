@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bespoke Furniture Store</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gray-bg: #e9e8e3;
+            --text-main: #222;
+            --text-muted: #666;
+            --sale-red: #d0021b;
+            --accent: #b0976d;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            background-color: #fff;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- BLACK HEADER --- */
+        header {
+            background: #000000;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+        .nav-icons { color: #ffffff; display: flex; gap: 20px; cursor: pointer; }
+
+        /* --- HERO SECTION --- */
+        .hero-banner {
+            text-align: center;
+            padding: 40px 0;
+            background: #fbfaf8;
+        }
+
+        .hero-banner h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 5vw, 48px); /* Responsive font size */
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            font-size: clamp(14px, 2vw, 16px);
+            padding: 0 20px;
+        }
+
+        /* --- CATEGORY SLIDER --- */
+        .category-slider {
+            margin-top: 40px;
+            position: relative;
+        }
+
+        .slider-track {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 15px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .slider-track::-webkit-scrollbar { display: none; }
+
+        .category-card {
+            min-width: 140px; /* Reduced for better fit on mobile */
+            flex: 0 0 auto;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .img-wrapper {
+            background-color: var(--gray-bg);
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .category-card span { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+        /* --- Product Grid Logic --- */
+        .living-product-item.hidden {
+            display: none !important;
+        }
+           
+        /* Modal Transitions */
+        .transition-fade {
+            transition: opacity 0.4s ease-in-out;
+        }
+        .fabric-item {
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 5px;
+            transition: all 0.2s;
+        }
+        .fabric-item.active {
+            border-color: #222;
+            background: #f8f8f8;
+        }
+        .fabric-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .fabric-preview-small {
+            width: 30px;
+            height: 30px;
+            margin-right: 5px;
+            cursor: pointer;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+         .main-prod-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+
+            #modal-main-img {
+       height: 590px !important;
+    object-fit: cover !important;
+    }
+
+
+    /* --- SALVADOR PRODUCT MODAL STYLES --- */
+#bespokeModal .modal-content {
+    border-radius: 0;
+}
+
+#modal-product-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+.sku-text {
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.price-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.price-old {
+    text-decoration: line-through;
+    color: #d0021b;
+    font-size: 1.2rem;
+}
+
+.price-new {
+    font-weight: 600;
+    font-size: 1.8rem;
+}
+
+.sale-badge {
+    background: #ffebee;
+    color: #d0021b;
+    font-size: 11px;
+    padding: 2px 8px;
+    font-weight: 600;
+}
+
+.payment-plan-box {
+    border: 1px solid #eee;
+    padding: 15px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+.tabby-text { color: #3bebc4; font-weight: 600; }
+.tamara-text { color: #ff80ab; font-weight: 600; }
+
+.spec-table {
+    width: 100%;
+    margin-top: 30px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.spec-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #999;
+    font-weight: 400;
+    padding-bottom: 5px;
+}
+
+.spec-table td {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.btn-add-cart {
+    background: #333;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 500;
+    margin-top: 20px;
+}
+
+.stock-indicator {
+    color: #d0021b;
+    font-size: 12px;
+    margin-top: 10px;
+    display: block;
+}
+
+ /* --- FOOTER --- */
+        footer {
+            background: #111;
+            color: #fff;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 30px;
+        }
+
+        .footer-logo img { height: 40px; margin-bottom: 20px; }
+        .footer-col h4 { text-transform: uppercase; font-size: 12px; letter-spacing: 1px; margin-bottom: 20px; color: var(--accent); }
+        .footer-col ul { list-style: none; padding: 0; margin: 0; }
+        .footer-col ul li { margin-bottom: 10px; }
+        .footer-col ul li a { color: #bbb; text-decoration: none; font-size: 13px; }
+
+        .newsletter { display: flex; width: 100%; }
+        .newsletter input {
+            background: transparent; border: 1px solid #444; padding: 10px; color: #fff; flex: 1; min-width: 0;
+        }
+        .newsletter button {
+            background: #fff; border: none; padding: 10px 15px; cursor: pointer; font-weight: bold; font-size: 12px;
+        }
+
+        .footer-bottom {
+            margin-top: 40px; padding-top: 20px; border-top: 1px solid #222;
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: #666;
+        }
+
+           /* --- FULL RESPONSIVE QUERIES --- */
+        @media (max-width: 1200px) {
+            .product-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 992px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .nav-links { gap: 15px; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; } /* Hide text links on mobile */
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
+            .hero-banner { padding: 30px 0; }
+            .category-card { min-width: 120px; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 0 15px; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-col ul, .footer-bottom, .newsletter { justify-content: center; }
+            .footer-bottom { text-align: center; flex-direction: column; }
+            .product-grid { grid-template-columns: repeat(2, 1fr); } /* Maintain 2 cols for better browsing */
+            .logo img { height: 35px; }
+        }
+
+    </style>
+</head>
+<body>
+
+       <header>
+        <div class="container nav-top">
+            <a href="#" class="logo">
+                <img src="https://allfixstar.ae/assets/general/images/Allfix-logo-png_white.png">
+            </a>
+            <nav class="nav-links">
+                <a href="#">Furniture</a>
+                <a href="#">Home Decor</a>
+                <a href="#">Wall Art</a>
+                <a href="#">Lighting</a>
+                <a href="#">Outlet</a>
+            </nav>
+            <div class="nav-icons">
+                <span>🔍</span>
+                <span>👤</span>
+                <span>🛒</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero-banner">
+        <div class="container">
+            <h1>Elevate Your Living</h1>
+            <p>Curated collections of timeless design and exceptional craftsmanship.</p>
+        </div>
+    </div>
+
+    <section class="container">
+        <div class="category-slider">
+            <div class="slider-track" id="categoryTrack">
+                <div class="category-card active" onclick="filterProducts('all', this)">
+                    <div class="img-wrapper"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=200"></div>
+                    <span>All Products</span>
+                </div>
+                <div class="category-card" onclick="filterProducts('sofa', this)">
+                    <div class="img-wrapper"><img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=200"></div>
+                    <span>Sofas</span>
+                </div>
+                <div class="category-card" onclick="filterProducts('chair', this)">
+                    <div class="img-wrapper"><img src="https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&w=200"></div>
+                    <span>Chairs</span>
+                </div>
+                <div class="category-card" onclick="filterProducts('table', this)">
+                    <div class="img-wrapper"><img src="https://images.unsplash.com/photo-1519643381401-22c77e60520e?auto=format&fit=crop&w=200"></div>
+                    <span>Tables</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+    </section>
+
+<section id="living-products" class="product-store position-relative padding-large" style="margin-top: 50px;">
+    <div class="container">
+        <div class="row" id="livingProductGrid">
+            
+            <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM4.jpg", "chair": "images/armchair-10back.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM5.jpg", "chair": "images/armchair-11.jpg"},
+                            {"name": "Slate", "thumb": "images/AM6.jpg", "chair": "images/armchair-13.jpg"}
+                        ]'>
+                        <img src="images/armchair-10back.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM4.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM5.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                            <img src="images/AM6.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 2)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair Circular"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/accf1.jpg", "chair": "images/acc1.jpg"},
+                            {"name": "Emerald", "thumb": "images/accf2.jpg", "chair": "images/acc2.jpg"}
+                        ]'>
+                        <img src="images/acc1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair Circular</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/accf1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/accf2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="sofa">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Custom Sofa"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM1.jpg", "chair": "images/sofa1.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM2.jpg", "chair": "images/sofa8.jpg"}
+                        ]'>
+                        <img src="images/sofa1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Custom Sofa</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+              <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM4.jpg", "chair": "images/armchair-10back.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM5.jpg", "chair": "images/armchair-11.jpg"},
+                            {"name": "Slate", "thumb": "images/AM6.jpg", "chair": "images/armchair-13.jpg"}
+                        ]'>
+                        <img src="images/armchair-10back.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM4.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM5.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                            <img src="images/AM6.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 2)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair Circular"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/accf1.jpg", "chair": "images/acc1.jpg"},
+                            {"name": "Emerald", "thumb": "images/accf2.jpg", "chair": "images/acc2.jpg"}
+                        ]'>
+                        <img src="images/acc1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair Circular</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/accf1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/accf2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="sofa">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Custom Sofa"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM1.jpg", "chair": "images/sofa1.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM2.jpg", "chair": "images/sofa8.jpg"}
+                        ]'>
+                        <img src="images/sofa1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Custom Sofa</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+              <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM4.jpg", "chair": "images/armchair-10back.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM5.jpg", "chair": "images/armchair-11.jpg"},
+                            {"name": "Slate", "thumb": "images/AM6.jpg", "chair": "images/armchair-13.jpg"}
+                        ]'>
+                        <img src="images/armchair-10back.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM4.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM5.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                            <img src="images/AM6.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 2)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair Circular"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/accf1.jpg", "chair": "images/acc1.jpg"},
+                            {"name": "Emerald", "thumb": "images/accf2.jpg", "chair": "images/acc2.jpg"}
+                        ]'>
+                        <img src="images/acc1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair Circular</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/accf1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/accf2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="sofa">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Custom Sofa"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM1.jpg", "chair": "images/sofa1.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM2.jpg", "chair": "images/sofa8.jpg"}
+                        ]'>
+                        <img src="images/sofa1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Custom Sofa</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+              <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM4.jpg", "chair": "images/armchair-10back.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM5.jpg", "chair": "images/armchair-11.jpg"},
+                            {"name": "Slate", "thumb": "images/AM6.jpg", "chair": "images/armchair-13.jpg"}
+                        ]'>
+                        <img src="images/armchair-10back.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM4.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM5.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                            <img src="images/AM6.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 2)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="chair">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Arm Chair Circular"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/accf1.jpg", "chair": "images/acc1.jpg"},
+                            {"name": "Emerald", "thumb": "images/accf2.jpg", "chair": "images/acc2.jpg"}
+                        ]'>
+                        <img src="images/acc1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Arm Chair Circular</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/accf1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/accf2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-4 living-product-item" data-category="sofa">
+                <div class="product-card">
+                    <div class="image-holder" style="cursor:pointer;" onclick="openBespoke(this)" data-title="Custom Sofa"
+                        data-fabrics='[
+                            {"name": "Midnight", "thumb": "images/AM1.jpg", "chair": "images/sofa1.jpg"},
+                            {"name": "Emerald", "thumb": "images/AM2.jpg", "chair": "images/sofa8.jpg"}
+                        ]'>
+                        <img src="images/sofa1.jpg" class="product-image img-fluid main-prod-img">
+                    </div>
+                    <div class="cart-concern">
+                        <h3 class="card-title pt-3">Custom Sofa</h3>
+                        <div class="fabric-list mt-2">
+                            <span class="small text-muted d-block mb-1">Available Fabrics:</span>
+                            <img src="images/AM1.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 0)">
+                            <img src="images/AM2.jpg" class="fabric-preview-small" onclick="openBespoke(this.closest('.product-card').querySelector('.image-holder'), 1)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+
+        </div>
+    </div>
+</section>
+
+<!-- <div class="modal fade" id="bespokeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 rounded-0">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-md-5">
+                <div class="row align-items-center">
+                    <div class="col-md-7 text-center">
+                        <div style="width: 100%; height: 100%;">
+                            <img id="modal-main-img" src="" class="img-fluid transition-fade" alt="Main Preview">
+                        </div>
+                    </div>
+                    <div class="col-md-5 ps-md-5">
+                        <h6 class="text-muted text-uppercase mb-2">Bespoke Collection</h6>
+                        <h2 id="modal-product-title" class="display-5 text-dark mb-4">Product Name</h2>
+                        <p>Experience true luxury. Select from our premium fabrics to see how this piece fits your vision.</p>
+                        <h5 class="mb-3 mt-4">Select Fabric Texture</h5>
+                        <div id="modal-fabric-options" class="fabric-options d-flex gap-3 mb-5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> -->
+   <footer>
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <div class="footer-logo">
+                    <img src="https://allfixstar.ae/assets/general/images/Allfix-logo-png_white.png">
+                </div>
+                <p style="color:#888; font-size: 13px; line-height:1.6;">Sophisticated floral arrangements and luxury furniture designed to bring lasting beauty to your home.</p>
+                <div class="newsletter" style="margin-top:20px;">
+                    <input type="email" placeholder="Email">
+                    <button>JOIN</button>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Customer Care</h4>
+                <ul>
+                    <li><a href="#">Shipping</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Tracking</a></li>
+                    <li><a href="#">FAQs</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="#">Story</a></li>
+                    <li><a href="#">Store</a></li>
+                    <li><a href="#">Trade</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <div style="display:flex; gap:15px; font-size:18px;">
+                    <span>f</span> <span>ig</span> <span>pt</span> <span>yt</span>
+                </div>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 Allfix. All Rights Reserved.</p>
+            <p>Privacy Policy | Terms</p>
+        </div>
+    </footer> 
+
+<div class="modal fade" id="bespokeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 rounded-0">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-md-5 pt-0">
+                <div class="row">
+                    <div class="col-md-7 text-center">
+                        <div class="img-container" style="background: #fff;">
+                            <img id="modal-main-img" src="" class="img-fluid transition-fade" style="width: 100%; height: auto; object-fit: contain;" alt="Product">
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 ps-md-4">
+                        <div style="font-size: 11px; color: #999; letter-spacing: 1px; margin-bottom: 5px;">AllFix | SKU: 26482-31519-01</div>
+                        <h2 id="modal-product-title" style="font-family: 'Playfair Display', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; margin-bottom: 20px;">PRODUCT NAME</h2>
+                         
+                        <div class="d-flex align-items: center; gap: 15px; margin-bottom: 25px;">
+                            <span style="text-decoration: line-through; color: #d0021b; font-size: 1.2rem;">AED 3,569</span>
+                            <span style="font-weight: 600; font-size: 1.8rem; margin: 0 10px;">AED 1,785</span>
+                            <span style="background: #ffebee; color: #d0021b; padding: 2px 8px; font-weight: 600;align-content: center;">50% OFF</span>
+                        </div>
+
+                        <div style="border: 1px solid #eee; padding: 10px 10px; margin-bottom: 10px; font-size: 13px; border-radius: 4px;">
+                            As low as <span style="font-weight: 600;">AED 446.25/month</span> with <span style="color: #3bebc4; font-weight: 700;">tabby</span>
+                        </div>
+                        <div style="border: 1px solid #eee; padding: 10px 10px; margin-bottom: 25px; font-size: 13px; border-radius: 4px;">
+                            Pay in 4 interest-free payments of <span style="color: #d0021b; font-weight: 600;">AED 446.25</span> with <span style="color: #ff80ab; font-weight: 700;">tamara</span>
+                        </div>
+
+                        <h6 style="font-size: 12px; font-weight: 600; text-transform: uppercase;">Color: <span id="selected-color-name" style="font-weight: 400; color: #666;">White</span></h6>
+                        <div id="modal-fabric-options" class="fabric-options d-flex gap-2 mb-4">
+                            </div>
+
+                        <table style="width: 100%; border-top: 1px solid #eee; margin-top: 30px; padding-top: 15px;">
+                            <thead>
+                                <tr style="font-size: 10px; text-transform: uppercase; color: #999; font-weight: 400; text-align: left;">
+                                    <th style="padding: 10px 0;">Size</th>
+                                    <th>Height</th>
+                                    <th>Width</th>
+                                    <th>Length</th>
+                                </tr>
+                            </thead>
+                            <tbody style="font-weight: 500; font-size: 14px;">
+                                <tr>
+                                    <td style="padding: 5px 0;">One Size</td>
+                                    <td>68cm</td>
+                                    <td>71cm</td>
+                                    <td>78cm</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <button style="background: #333; color: white; border: none; width: 100%; padding: 16px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-top: 30px; font-size: 13px;">Add to Cart</button>
+                        <span style="color: #d0021b; font-size: 12px; margin-top: 12px; display: block;">• Low Stock (1)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="js/jquery-1.11.0.min.js"></script>
+<script src="js/bootstrap.bundle.min.js"></script>
+
+<!-- <script>
+    // --- 1. FILTER FUNCTION ---
+    window.filterProducts = function (category, btn) {
+        // Update UI of buttons
+        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Show/Hide Items
+        const items = document.querySelectorAll('.living-product-item');
+        items.forEach(item => {
+            const itemCat = item.getAttribute('data-category');
+            if (category === 'all' || itemCat === category) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+
+    // --- 2. MODAL LOGIC (Your Existing Logic) ---
+    function openBespoke(element, startIndex = 0) {
+        const title = element.getAttribute('data-title');
+        const fabrics = JSON.parse(element.getAttribute('data-fabrics'));
+
+        document.getElementById('modal-product-title').innerText = title;
+        const mainImg = document.getElementById('modal-main-img');
+        mainImg.style.opacity = '1';
+        mainImg.src = fabrics[startIndex].chair;
+
+        const container = document.getElementById('modal-fabric-options');
+        container.innerHTML = ''; 
+
+        fabrics.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = `fabric-item text-center ${index === startIndex ? 'active' : ''}`;
+            div.onclick = function () {
+                mainImg.style.opacity = '0';
+                setTimeout(() => {
+                    mainImg.src = item.chair;
+                    mainImg.style.opacity = '1';
+                }, 300);
+                document.querySelectorAll('.fabric-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            };
+            div.innerHTML = `
+                <img src="${item.thumb}" alt="${item.name}">
+                <span class="d-block small mt-1" style="font-size: 10px;">${item.name}</span>
+            `;
+            container.appendChild(div);
+        });
+
+        var modalElement = document.getElementById('bespokeModal');
+        var bespokeModal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        bespokeModal.show();
+    }
+</script> -->
+
+
+<script>
+    // --- 1. FILTER FUNCTION ---
+    window.filterProducts = function (category, btn) {
+        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+
+        const items = document.querySelectorAll('.living-product-item');
+        items.forEach(item => {
+            const itemCat = item.getAttribute('data-category');
+            if (category === 'all' || itemCat === category) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+
+    // --- 2. UPDATED MODAL LOGIC ---
+    function openBespoke(element, startIndex = 0) {
+        const title = element.getAttribute('data-title');
+        const fabrics = JSON.parse(element.getAttribute('data-fabrics'));
+
+        // Set Title
+        document.getElementById('modal-product-title').innerText = title;
+        
+        // Set Initial Image & Color Name
+        const mainImg = document.getElementById('modal-main-img');
+        const colorLabel = document.getElementById('selected-color-name');
+        
+        mainImg.src = fabrics[startIndex].chair;
+        colorLabel.innerText = fabrics[startIndex].name;
+        mainImg.style.opacity = '1';
+
+        const container = document.getElementById('modal-fabric-options');
+        container.innerHTML = ''; 
+
+        fabrics.forEach((item, index) => {
+            const div = document.createElement('div');
+            // Styled as small circles/squares like the SS
+            div.style.cursor = "pointer";
+            div.style.padding = "2px";
+            div.style.border = index === startIndex ? "1px solid #222" : "1px solid transparent";
+            div.className = `fabric-item-swatch ${index === startIndex ? 'active' : ''}`;
+            
+            div.onclick = function () {
+                // Smooth transition
+                mainImg.style.opacity = '0';
+                setTimeout(() => {
+                    mainImg.src = item.chair;
+                    colorLabel.innerText = item.name; // Update Color Name
+                    mainImg.style.opacity = '1';
+                }, 250);
+                
+                // Update Swatch UI
+                document.querySelectorAll('.fabric-item-swatch').forEach(i => i.style.border = "1px solid transparent");
+                this.style.border = "1px solid #222";
+            };
+
+            div.innerHTML = `
+                <img src="${item.thumb}" style="width: 45px; height: 45px; object-fit: cover; display: block;" alt="${item.name}">
+            `;
+            container.appendChild(div);
+        });
+
+        // Show Modal
+        var modalElement = document.getElementById('bespokeModal');
+        var bespokeModal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        bespokeModal.show();
+    }
+</script>
+
+</body>
+</html> 
